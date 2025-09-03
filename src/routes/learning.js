@@ -1,5 +1,5 @@
-import express from 'express';
-import { LearningService } from '../services/LearningService';
+const express = require('express');
+const { LearningService } = require('../services/LearningService');
 
 const router = express.Router();
 const learningService = new LearningService();
@@ -49,4 +49,4 @@ router.post('/generate-quiz', async (req, res) => {
   }
 });
 
-export default router;
+module.exports = router;

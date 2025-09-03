@@ -1,17 +1,15 @@
-import express from 'express';
-import { NewsService } from '../services/NewsService';
+const express = require('express');
+const { NewsService } = require('../services/NewsService');
 
 const router = express.Router();
 const newsService = new NewsService();
 
 // 테스트 라우트 추가
 router.get('/test', (req, res) => {
-  console.log('TEST ROUTE CALLED');
   res.json({ message: 'test route works' });
 });
 
 router.get('/today', async (req, res) => {
-  console.log('=== NEWS ROUTE CALLED ===');
   try {
     console.log('About to call newsService.getTodayNews()');
     const news = await newsService.getTodayNews();
@@ -37,4 +35,4 @@ router.get('/article/:id', async (req, res) => {
   }
 });
 
-export default router;
+module.exports = router;

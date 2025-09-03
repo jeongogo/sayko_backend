@@ -1,11 +1,7 @@
-import OpenAI from 'openai';
-import { WordExplanation, Quiz, NewsArticle } from '../types';
-import { NewsService } from './NewsService';
+const OpenAI = require('openai');
+const { NewsService } = require('./NewsService');
 
-export class LearningService {
-  private openai: OpenAI;
-  private newsService: NewsService;
-
+class LearningService {
   constructor() {
     this.openai = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
@@ -13,7 +9,7 @@ export class LearningService {
     this.newsService = new NewsService();
   }
 
-  async explainWord(word: string, context?: string): Promise<WordExplanation> {
+  async explainWord(word, context) {
     try {
       const prompt = `다음 한국어 단어를 외국인 한국어 학습자를 위해 설명해주세요:
       단어: ${word}
@@ -26,7 +22,7 @@ export class LearningService {
       - 난이도: (초급/중급/고급)`;
 
       const completion = await this.openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
+        model: "gpt-4o-mini",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.7,
       });
@@ -40,9 +36,9 @@ export class LearningService {
     }
   }
 
-  async translateText(text: string, targetLanguage: string = 'en'): Promise<string> {
+  async translateText(text, targetLanguage = 'en') {
     try {
-      const languageMap: { [key: string]: string } = {
+      const languageMap = {
         'en': '영어',
         'ja': '일본어',
         'zh': '중국어',
@@ -56,7 +52,7 @@ export class LearningService {
       "${text}"`;
 
       const completion = await this.openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
+        model: "gpt-4o-mini",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.3,
       });
@@ -68,7 +64,7 @@ export class LearningService {
     }
   }
 
-  async generateQuiz(articleId: string): Promise<Quiz> {
+  async generateQuiz(articleId) {
     try {
       const article = await this.newsService.getArticleById(articleId);
       if (!article) {
@@ -88,7 +84,7 @@ export class LearningService {
       JSON 형식으로 답변해주세요.`;
 
       const completion = await this.openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
+        model: "gpt-4o-mini",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.7,
       });
@@ -101,11 +97,11 @@ export class LearningService {
     }
   }
 
-  private parseWordExplanation(word: string, response: string): WordExplanation {
+  parseWordExplanation(word, response) {
     const lines = response.split('\n');
     let meaning = '';
     let pronunciation = '';
-    const examples: string[] = [];
+    const examples = [];
     let difficulty = 'intermediate';
 
     lines.forEach(line => {
@@ -133,7 +129,7 @@ export class LearningService {
     };
   }
 
-  private parseQuiz(articleId: string, response: string): Quiz {
+  parseQuiz(articleId, response) {
     try {
       const parsed = JSON.parse(response);
       return {
@@ -147,7 +143,7 @@ export class LearningService {
     }
   }
 
-  private getMockWordExplanation(word: string): WordExplanation {
+  getMockWordExplanation(word) {
     return {
       word,
       meaning: `${word}는 한국어 단어입니다.`,
@@ -157,7 +153,7 @@ export class LearningService {
     };
   }
 
-  private getMockQuiz(articleId: string): Quiz {
+  getMockQuiz(articleId) {
     return {
       id: `quiz_${articleId}_mock`,
       articleId,
@@ -175,3 +171,5 @@ export class LearningService {
     };
   }
 }
+
+module.exports = { LearningService };
